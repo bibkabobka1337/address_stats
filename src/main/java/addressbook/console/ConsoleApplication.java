@@ -1,11 +1,13 @@
 package addressbook.console;
 
+import addressbook.parser.AddressParseException;
 import addressbook.stats.FileProcessingService;
 import addressbook.stats.FileReport;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.InvalidPathException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 
@@ -46,7 +48,12 @@ public class ConsoleApplication {
             if (EXIT_COMMAND.equalsIgnoreCase(command)) {
                 break;
             }
-            handleFile(command);
+            try {
+                handleFile(command);
+            } catch (OutOfMemoryError e) {
+                output.println("Недостаточно памяти для обработки файла.");
+                break;
+            }
         }
         output.println("Работа завершена.");
     }
@@ -66,10 +73,12 @@ public class ConsoleApplication {
             reportPrinter.print(report);
         } catch (NoSuchFileException e) {
             output.println("Файл не найден: " + e.getFile());
-        } catch (IOException | RuntimeException e) {
+        } catch (InvalidPathException e) {
+            output.println("Некорректный путь: " + e.getInput());
+        } catch (AddressParseException e) {
             output.println("Не удалось обработать файл: " + e.getMessage());
-        } catch (OutOfMemoryError e) {
-            output.println("Недостаточно памяти для обработки файла.");
+        } catch (IOException e) {
+            output.println("Ошибка чтения файла: " + e.getMessage());
         }
     }
 

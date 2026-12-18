@@ -14,28 +14,38 @@ public class CsvAddressParser implements AddressParser {
 
     private static final char DELIMITER = ';';
     private static final char QUOTE = '"';
-    private static final int FIELDS_COUNT = 4;
+    private static final List<String> HEADER = List.of("city", "street", "house", "floor");
+    private static final int FIELDS_COUNT = HEADER.size();
 
     @Override
     public List<AddressRecord> parse(Path file) throws IOException {
         List<AddressRecord> records = new ArrayList<>();
         try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            reader.readLine();
-            int lineNumber = 1;
+            int lineNumber = 0;
+            boolean firstRow = true;
             String line;
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
+                if (lineNumber == 1 && line.startsWith("\uFEFF")) {
+                    line = line.substring(1);
+                }
                 if (line.isBlank()) {
                     continue;
                 }
-                records.add(parseLine(line, lineNumber));
+                List<String> fields = splitFields(line);
+                if (firstRow) {
+                    firstRow = false;
+                    if (HEADER.equals(fields)) {
+                        continue;
+                    }
+                }
+                records.add(parseRecord(fields, lineNumber));
             }
         }
         return records;
     }
 
-    private AddressRecord parseLine(String line, int lineNumber) throws AddressParseException {
-        List<String> fields = splitFields(line);
+    private AddressRecord parseRecord(List<String> fields, int lineNumber) throws AddressParseException {
         if (fields.size() != FIELDS_COUNT) {
             throw new AddressParseException(
                     "CSV, строка " + lineNumber + ": ожидалось полей " + FIELDS_COUNT

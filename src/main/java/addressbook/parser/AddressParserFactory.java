@@ -22,7 +22,11 @@ public class AddressParserFactory {
     }
 
     private String extensionOf(Path file) {
-        String name = file.getFileName().toString();
+        Path fileName = file.getFileName();
+        if (fileName == null) {
+            return "";
+        }
+        String name = fileName.toString();
         int dot = name.lastIndexOf('.');
         return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
     }

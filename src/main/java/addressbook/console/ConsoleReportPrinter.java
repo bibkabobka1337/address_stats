@@ -7,10 +7,11 @@ import addressbook.stats.FileReport;
 import java.io.PrintStream;
 import java.util.Map;
 
+import static addressbook.model.AddressRecord.MAX_FLOOR;
+import static addressbook.model.AddressRecord.MIN_FLOOR;
+
 public class ConsoleReportPrinter {
 
-    private static final int MIN_FLOOR = 1;
-    private static final int MAX_FLOOR = 5;
     private static final String CITY_HEADER = "Город";
     private static final int COUNT_COLUMN_WIDTH = 8;
 
